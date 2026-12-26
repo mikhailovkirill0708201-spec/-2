@@ -14,7 +14,7 @@ jobs:
         run: |
           unzip -o nova-client.zip
           if [ ! -f "build.gradle" ]; then
-            SUBDIR=$(find . -maxdepth 2 -name "build.gradle" -printf "%h\n" | head -n 1)
+            SUBDIR=$(find . -maxdepth 3 -name "build.gradle" -printf "%h\n" | head -n 1)
             if [ -n "$SUBDIR" ]; then
               cp -r "$SUBDIR"/* .
             fi
@@ -26,10 +26,19 @@ jobs:
           java-version: '21'
           distribution: 'temurin'
 
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+
       - name: Build Jar
         run: |
-          chmod +x gradlew
-          ./gradlew build
+          if [ -f "gradlew" ]; then
+            chmod +x gradlew
+            ./gradlew build
+          else
+            gradle build
+          fi
 
       - name: Upload Artifact
         uses: actions/upload-artifact@v4
